@@ -9,6 +9,11 @@ private:
 	bool tired;
 	int* note;
 
+	// 13 ->
+	static int copyCount;
+	static int moveCount;
+	// 13 <-
+
 	void showInfo(const char* info) const;
 
 public:
@@ -16,6 +21,9 @@ public:
 	Loader(int _id);
 	Loader(int _id, int _strength, int _boxesCarried, bool _tired);
 	Loader(const Loader& other);
+	// 13 ->
+	Loader(Loader&& other) noexcept;
+	// 13 <-
 
 	~Loader();
 
@@ -24,6 +32,13 @@ public:
 	int getBoxesCarried() const;
 	bool isTired() const;
 	int getNote() const;
+	bool isMovedFrom() const; // 13 <-
+
+	// 13 ->
+	static int getCopyCount();
+	static int getMoveCount();
+	static void resetCounters();
+	// 13 <-
 
 	void print() const;
 

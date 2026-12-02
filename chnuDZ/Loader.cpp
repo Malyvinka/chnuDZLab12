@@ -3,6 +3,11 @@
 
 using namespace std;
 
+// 13 ->
+int Loader::copyCount = 0;
+int Loader::moveCount = 0;
+// 13 <-
+
 Loader::Loader()
 	: id(1), strength(1), boxesCarried(0), tired(false), note(new int(0)) {
 
@@ -30,11 +35,29 @@ Loader::Loader(const Loader& other)
 	strength(other.strength),
 	boxesCarried(other.boxesCarried),
 	tired(other.tired),
-	note(new int(*other.note)) {
+	//note(new int(*other.note))
+	note(new int(other.note != nullptr ? *other.note : 0)) {
 
+	copyCount++; // 13 <-
 	showInfo("Copy constructor");
 }
 
+// 13 ->
+Loader::Loader(Loader&& other) noexcept
+	: id(other.id),
+	strength(other.strength),
+	boxesCarried(other.boxesCarried),
+	tired(other.tired),
+	note(other.note) {
+
+	other.note = nullptr;
+
+	moveCount++;
+	showInfo("Move constructor");
+}
+// 13 <-
+
+// 13 -> ну бо в с++ зроблено так, що delete для nullptr нічого не робе, просто ігноре /if (ptr == nullptr) return;/ <-
 Loader::~Loader() {
 	cout << "Loader destructor | id: " << id << endl;
 	delete note;
@@ -62,16 +85,46 @@ bool Loader::isTired() const {
 }
 
 int Loader::getNote() const {
-	return *note;
+	return note != nullptr ? *note : 0;
 }
 
+// 13 -> (if (isMovedFrom())...)
 void Loader::print() const {
 	cout << "id: " << getId()
 		<< " | strength: " << getStrength()
 		<< " | boxesCarried: " << getBoxesCarried()
 		<< " | tired: " << (isTired() ? "true" : "false")
-		<< " | note: " << getNote() << endl;
+		<< " | note: ";
+
+	if (isMovedFrom()) {
+		cout << "moved";
+	}
+	else {
+		cout << getNote();
+	}
+
+	cout << endl;
 }
+// 13 <-
+
+// 13 ->
+int Loader::getCopyCount() {
+	return copyCount;
+}
+
+int Loader::getMoveCount() {
+	return moveCount;
+}
+
+void Loader::resetCounters() {
+	copyCount = 0;
+	moveCount = 0;
+}
+
+bool Loader::isMovedFrom() const {
+	return note == nullptr;
+}
+// 13 <-
 
 bool Loader::hasSameId(const Loader& other) const {
 	return id == other.id;
@@ -83,6 +136,13 @@ void Loader::setStrength(int _strength) {
 	}
 }
 
+// 13 -> (if (note == nullptr)...)
 void Loader::setNote(int _note) {
-	*note = _note;
+	if (note == nullptr) {
+		note = new int(_note);
+	}
+	else {
+		*note = _note;
+	}
 }
+// 13 <-

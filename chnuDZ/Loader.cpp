@@ -36,11 +36,53 @@ Loader::Loader(const Loader& other)
 	boxesCarried(other.boxesCarried),
 	tired(other.tired),
 	//note(new int(*other.note))
-	note(new int(other.note != nullptr ? *other.note : 0)) {
+	note(other.note != nullptr ? new int(*other.note) : nullptr) {
 
 	copyCount++; // 13 <-
 	showInfo("Copy constructor");
 }
+
+// 14 ->
+Loader& Loader::operator=(const Loader& rhs) {
+	if (this == &rhs) {
+		return *this;
+	}
+
+	delete note;
+
+	id = rhs.id;
+	strength = rhs.strength;
+	boxesCarried = rhs.boxesCarried;
+	tired = rhs.tired;
+	note = rhs.note != nullptr ? new int(*rhs.note) : nullptr;
+
+	copyCount++;
+	showInfo("Copy assignment");
+
+	return *this;
+}
+
+Loader& Loader::operator=(Loader&& rhs) noexcept {
+	if (this == &rhs) {
+		return *this;
+	}
+
+	delete note;
+
+	id = rhs.id;
+	strength = rhs.strength;
+	boxesCarried = rhs.boxesCarried;
+	tired = rhs.tired;
+	note = rhs.note;
+
+	rhs.note = nullptr;
+
+	moveCount++;
+	showInfo("Move assignment");
+
+	return *this;
+}
+// 14 <-
 
 // 13 ->
 Loader::Loader(Loader&& other) noexcept
@@ -146,3 +188,48 @@ void Loader::setNote(int _note) {
 	}
 }
 // 13 <-
+
+// 14 ->
+std::ostream& operator<<(std::ostream& os, const Loader& obj) {
+	os << "id: " << obj.id
+		<< " | strength: " << obj.strength
+		<< " | boxesCarried: " << obj.boxesCarried
+		<< " | tired: " << (obj.tired ? "true" : "false")
+		<< " | note: ";
+
+	if (obj.note == nullptr) {
+		os << "moved";
+	}
+	else {
+		os << *obj.note;
+	}
+
+	return os;
+}
+
+bool operator==(const Loader& lhs, const Loader& rhs) {
+	if (lhs.id != rhs.id ||
+		lhs.strength != rhs.strength ||
+		lhs.boxesCarried != rhs.boxesCarried ||
+		lhs.tired != rhs.tired) {
+		return false;
+	}
+
+	if (lhs.note == nullptr || rhs.note == nullptr) {
+		return lhs.note == rhs.note;
+	}
+
+	return *lhs.note == *rhs.note;
+}
+
+bool operator!=(const Loader& lhs, const Loader& rhs) {
+	return !(lhs == rhs);
+}
+
+bool Loader::operator!() const {
+	return note == nullptr;
+}
+
+bool operator<(const Loader& lhs, const Loader& rhs) {
+	return lhs.getId() < rhs.getId();
+}

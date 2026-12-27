@@ -53,3 +53,42 @@ void Box::setWeight(double _weight) {
 		weight = _weight;
 	}
 }
+
+bool Box::operator==(const Box& rhs) const {
+	return id == rhs.id &&
+		weight == rhs.weight &&
+		volume == rhs.volume &&
+		fragile == rhs.fragile;
+}
+
+bool Box::operator!=(const Box& rhs) const {
+	return !(*this == rhs);
+}
+
+bool Box::operator<(const Box& rhs) const {
+	return weight < rhs.weight;
+}
+
+// pre
+Box& Box::operator++() {
+	weight += 1.0;
+
+	return *this;
+}
+
+//post
+Box Box::operator++(int) {
+	Box temp{*this};
+	++(*this);
+
+	return temp;
+}
+
+std::ostream& operator<<(std::ostream& os, const Box& obj) {
+	os << "id: " << obj.id
+		<< " | weight: " << obj.weight
+		<< " | volume: " << obj.volume
+		<< " | fragile: " << (obj.fragile ? "true" : "false") << endl;
+
+	return os;
+}
